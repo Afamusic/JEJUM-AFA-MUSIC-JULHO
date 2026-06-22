@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jejum e Oração — AFA Music · Julho 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@300;400;500;600&display=swap');
+  :root {
+    --bg:#04020f;--surface:#0a0820;--surface2:#100d2e;--border:#1e1a4a;
+    --blue:#2a1fff;--blue-mid:#3d35ff;--blue-lt:#7b74ff;--blue-glow:rgba(42,31,255,.28);
+    --white:#f4f2ff;--muted:#7a789a;--partial:#6c5fff;--full:#4fc38a;--full-bg:rgba(79,195,138,.12);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;padding-bottom:60px}
+  header{position:relative;text-align:center;padding:56px 24px 36px;overflow:hidden;border-bottom:1px solid var(--border)}
+  header::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:600px;height:320px;background:radial-gradient(ellipse at center,rgba(42,31,255,.35) 0%,transparent 70%);pointer-events:none}
+  .logo{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:clamp(3rem,14vw,6.5rem);line-height:.92;color:var(--white);display:block;margin-bottom:4px}
+  .logo span{color:var(--blue-lt)}
+  .tagline{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:12px}
+  .desc{font-size:.85rem;color:var(--muted);max-width:400px;margin:10px auto 0;line-height:1.65}
+  .badge{display:inline-block;margin-top:18px;border:1px solid var(--blue-mid);border-radius:999px;padding:6px 20px;font-size:.72rem;letter-spacing:.1em;color:var(--blue-lt);background:rgba(42,31,255,.12)}
+  .legend{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;padding:20px 24px;border-bottom:1px solid var(--border)}
+  .leg{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted)}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .prog-wrap{max-width:880px;margin:28px auto 0;padding:0 20px}
+  .prog-row{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:8px}
+  .prog-track{height:5px;background:var(--border);border-radius:99px;overflow:hidden}
+  .prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--blue-lt));transition:width .6s cubic-bezier(.4,0,.2,1)}
+  .cal-wrap{max-width:880px;margin:28px auto 0;padding:0 20px}
+  .month-lbl{font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-lt);margin-bottom:14px}
+  .wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px}
+  .wday{text-align:center;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:3px 0}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .day{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 6px 9px;min-height:90px;display:flex;flex-direction:column;cursor:pointer;position:relative;transition:border-color .18s,box-shadow .18s,transform .12s}
+  .day:hover{border-color:var(--blue-mid);box-shadow:0 0 16px var(--blue-glow);transform:translateY(-2px)}
+  .day.partial{border-color:var(--partial)}
+  .day.full{border-color:var(--full);cursor:default;background:var(--full-bg)}
+  .day.full:hover{transform:none;box-shadow:none}
+  .day.blank{background:transparent;border:none;pointer-events:none}
+  .dnum{font-size:.7rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+  .day.partial .dnum{color:var(--blue-lt)}
+  .day.full .dnum{color:var(--full)}
+  .flame{position:absolute;top:6px;right:7px;font-size:.85rem;opacity:0;transition:opacity .2s}
+  .day.partial .flame,.day.full .flame{opacity:1}
+  .names{display:flex;flex-direction:column;gap:3px;flex:1}
+  .chip{background:rgba(123,116,255,.18);border-radius:4px;padding:2px 5px;font-size:.6rem;color:var(--blue-lt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+  .day.full .chip{background:rgba(79,195,138,.18);color:#a0f5cc}
+  .slots{font-size:.58rem;color:var(--muted);margin-top:auto;padding-top:4px}
+  .day.full .slots{color:var(--full)}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+  .overlay.open{display:flex}
+  .modal{background:var(--surface2);border:1px solid var(--border);border-radius:18px;padding:32px 28px;max-width:400px;width:100%;position:relative;box-shadow:0 0 60px rgba(42,31,255,.25)}
+  .modal-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:2rem;line-height:1;margin-bottom:4px}
+  .modal-sub{font-size:.82rem;color:var(--muted);margin-bottom:22px}
+  .cur-block h4{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .cur-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  .cur-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(123,116,255,.18);border-radius:6px;padding:5px 10px;font-size:.8rem;color:var(--blue-lt)}
+  .rm-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;line-height:1;padding:0;transition:color .15s}
+  .rm-btn:hover{color:#ff8080}
+  label{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  input[type="text"]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;color:var(--white);font-family:'Inter',sans-serif;font-size:.9rem;padding:12px 14px;outline:none;transition:border-color .18s,box-shadow .18s}
+  input[type="text"]:focus{border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(42,31,255,.18)}
+  input[type="text"]::placeholder{color:var(--muted)}
+  .actions{display:flex;gap:10px;margin-top:16px}
+  .btn-p{flex:1;background:var(--blue);color:#fff;border:none;border-radius:9px;padding:13px;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .18s}
+  .btn-p:hover{background:var(--blue-mid)}
+  .btn-p:disabled{opacity:.5;cursor:default}
+  .btn-s{flex:1;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:9px;padding:13px;font-size:.88rem;cursor:pointer}
+  .close-x{position:absolute;top:16px;right:18px;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+  .full-notice{text-align:center;color:var(--full);font-size:.85rem;margin-top:6px}
+  .err-msg{font-size:.75rem;color:#ff8080;margin-top:6px}
+  #status-bar{position:fixed;bottom:0;left:0;right:0;background:var(--surface2);border-top:1px solid var(--border);padding:10px 20px;font-size:.75rem;color:var(--muted);text-align:center;z-index:50}
+  #status-bar.ok{color:var(--full)}
+  #status-bar.err{color:#ff8080}
+  .verse{text-align:center;max-width:880px;margin:36px auto 0;padding:24px 20px 0;border-top:1px solid var(--border)}
+  .verse p{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:700;color:var(--blue-lt);font-style:italic}
+  .verse small{display:block;font-size:.72rem;color:var(--muted);margin-top:5px}
+  @media(max-width:520px){.day{min-height:76px;padding:6px 4px 7px;border-radius:8px}.dnum{font-size:.62rem}.chip{font-size:.55rem}.slots{font-size:.52rem}.flame{font-size:.75rem;top:5px;right:5px}}
+</style>
+</head>
+<body>
+<header>
+  <strong class="logo">AFA<br><span>MUSIC</span></strong>
+  <p class="tagline">Jejum &amp; Oração — Julho 2026</p>
+  <p class="desc">Cada dia do mês coberto em oração pelo ministério. Clique num dia para se inscrever.</p>
+  <span class="badge">✦ Encerramento no Culto de Primícias · 01 de agosto</span>
+</header>
+<div class="legend">
+  <div class="leg"><span class="dot" style="background:#1e1a4a;border:1px solid #2e2a5a"></span>Disponível</div>
+  <div class="leg"><span class="dot" style="background:var(--partial)"></span>1 voluntário — vaga aberta</div>
+  <div class="leg"><span class="dot" style="background:var(--full)"></span>Completo</div>
+</div>
+<div class="prog-wrap">
+  <div class="prog-row"><span>Dias cobertos em oração</span><span id="prog-txt">– de 31</span></div>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+<div class="cal-wrap">
+  <p class="month-lbl">Julho 2026</p>
+  <div class="wdays">
+    <div class="wday">Dom</div><div class="wday">Seg</div><div class="wday">Ter</div>
+    <div class="wday">Qua</div><div class="wday">Qui</div><div class="wday">Sex</div><div class="wday">Sáb</div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="verse">
+  <p>"Eles, servindo ao Senhor e jejuando…"</p>
+  <small>Atos 13:2</small>
+</div>
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="close-x" id="close-x">✕</button>
+    <p class="modal-title" id="m-title">Dia 1</p>
+    <p class="modal-sub" id="m-sub">Inscreva-se para cobrir este dia em jejum e oração.</p>
+    <div id="cur-block" class="cur-block" style="display:none">
+      <h4>Já inscritos</h4>
+      <div class="cur-chips" id="cur-chips"></div>
+    </div>
+    <div id="input-block">
+      <label for="name-in">Seu nome</label>
+      <input type="text" id="name-in" placeholder="Digite seu nome…" maxlength="40" autocomplete="off"/>
+      <p class="err-msg" id="err-msg" style="display:none"></p>
+      <div class="actions">
+        <button class="btn-p" id="btn-ok">Confirmar 🙏</button>
+        <button class="btn-s" id="btn-cancel">Cancelar</button>
+      </div>
+    </div>
+    <p class="full-notice" id="full-notice" style="display:none">Este dia já tem 2 voluntários. Que bênção! 🙌</p>
+  </div>
+</div>
+<div id="status-bar">Carregando inscrições…</div>
+<script>
+  const SUPABASE_URL='https://ijjstsdgazmbbvhhzkgq.supabase.co';
+  const SUPABASE_KEY='sb_publishable_hN79Ok904a7KtHcwL-9nsw_e2r0bzMS';
+  const TABLE='inscricoes',MAX=2,JULY_DOW=3,JULY_DAYS=31;
+  const headers={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
+  const schedule={};
+  for(let d=1;d<=JULY_DAYS;d++)schedule[d]=[];
+  let activeDay=null;
+  function setStatus(msg,type=''){const el=document.getElementById('status-bar');el.textContent=msg;el.className=type}
+  async function loadAll(){
+    try{
+      const res=await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=dia,nome,id&order=criado_em.asc`,{headers});
+      if(!res.ok)throw new Error(await res.text());
+      const rows=await res.json();
+      for(let d=1;d<=JULY_DAYS;d++)schedule[d]=[];
+      rows.forEach(r=>{if(schedule[r.dia]&&schedule[r.dia].length<MAX)schedule[r.dia].push({nome:r.nome,id:r.id})});
+      renderGrid();setStatus('Dados carregados ✓','ok');
+      setTimeout(()=>setStatus('Clique num dia para se inscrever'),2500);
+    }catch(e){setStatus('Erro ao carregar.','err');renderGrid()}
+  }
+  function renderGrid(){
+    const grid=document.getElementById('grid');grid.innerHTML='';
+    for(let i=0;i<JULY_DOW;i++){const ph=document.createElement('div');ph.classList.add('day','blank');grid.appendChild(ph)}
+    for(let d=1;d<=JULY_DAYS;d++){
+      const items=schedule[d],count=items.length,isFull=count>=MAX,isPartial=count===1;
+      const cell=document.createElement('div');cell.classList.add('day');
+      if(isFull)cell.classList.add('full');else if(isPartial)cell.classList.add('partial');
+      const vagas=MAX-count;
+      cell.innerHTML=`<span class="dnum">${d}</span><span class="flame">🔥</span><div class="names">${items.map(i=>`<span class="chip">${i.nome}</span>`).join('')}</div><span class="slots">${isFull?'✓ Completo':vagas===MAX?`${MAX} vagas`:'1 vaga'}</span>`;
+      if(!isFull)cell.addEventListener('click',()=>openModal(d));
+      grid.appendChild(cell);
+    }
+    updateProgress();
+  }
+  function updateProgress(){
+    const covered=Object.values(schedule).filter(a=>a.length>0).length;
+    document.getElementById('prog-txt').textContent=`${covered} de ${JULY_DAYS}`;
+    document.getElementById('prog-fill').style.width=(covered/JULY_DAYS*100)+'%';
+  }
+  function openModal(day){
+    activeDay=day;const items=schedule[day],isFull=items.length>=MAX;
+    document.getElementById('m-title').textContent=`Dia ${day} de Julho`;
+    const vagas=MAX-items.length;
+    document.getElementById('m-sub').textContent=isFull?'Dia completo!':`${vagas} vaga${vagas>1?'s':''} disponível${vagas>1?'is':''} neste dia.`;
+    const curBlock=document.getElementById('cur-block'),chips=document.getElementById('cur-chips');
+    if(items.length>0){
+      curBlock.style.display='';
+      chips.innerHTML=items.map((it,idx)=>`<span class="cur-chip">${it.nome}<button class="rm-btn" data-idx="${idx}">✕</button></span>`).join('');
+      chips.querySelectorAll('.rm-btn').forEach(btn=>btn.addEventListener('click',()=>removeName(parseInt(btn.dataset.idx))));
+    }else{curBlock.style.display='none';chips.innerHTML=''}
+    document.getElementById('input-block').style.display=isFull?'none':'';
+    document.getElementById('full-notice').style.display=isFull?'':'none';
+    document.getElementById('err-msg').style.display='none';
+    document.getElementById('name-in').value='';
+    document.getElementById('overlay').classList.add('open');
+    if(!isFull)setTimeout(()=>document.getElementById('name-in').focus(),80);
+  }
+  function closeModal(){document.getElementById('overlay').classList.remove('open');activeDay=null}
+  async function insertName(day,nome){
+    const res=await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}`,{method:'POST',headers,body:JSON.stringify({dia:day,nome})});
+    if(!res.ok)throw new Error(await res.text());
+    return(await res.json())[0];
+  }
+  async function deleteName(id){
+    const res=await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?id=eq.${id}`,{method:'DELETE',headers});
+    if(!res.ok)throw new Error(await res.text());
+  }
+  document.getElementById('btn-ok').addEventListener('click',async()=>{
+    const val=document.getElementById('name-in').value.trim();
+    const errEl=document.getElementById('err-msg');errEl.style.display='none';
+    if(!val){document.getElementById('name-in').focus();return}
+    if(schedule[activeDay].map(i=>i.nome.toLowerCase()).includes(val.toLowerCase())){errEl.textContent='Este nome já está inscrito neste dia.';errEl.style.display='';return}
+    if(schedule[activeDay].length>=MAX)return;
+    const btn=document.getElementById('btn-ok');btn.disabled=true;btn.textContent='Salvando…';setStatus('Salvando…');
+    try{
+      const row=await insertName(activeDay,val);
+      schedule[activeDay].push({nome:val,id:row?.id});
+      renderGrid();closeModal();setStatus(`${val} inscrito(a) no dia ${activeDay} ✓`,'ok');
+      setTimeout(()=>setStatus('Clique num dia para se inscrever'),3000);
+    }catch(e){errEl.textContent='Erro ao salvar.';errEl.style.display='';setStatus('Erro ao salvar.','err')}
+    finally{btn.disabled=false;btn.textContent='Confirmar 🙏'}
+  });
+  async function removeName(idx){
+    const item=schedule[activeDay][idx];setStatus('Removendo…');
+    try{await deleteName(item.id);schedule[activeDay].splice(idx,1);renderGrid();openModal(activeDay);setStatus('Removido.','ok');setTimeout(()=>setStatus('Clique num dia para se inscrever'),2500)}
+    catch(e){setStatus('Erro ao remover.','err')}
+  }
+  document.getElementById('name-in').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('btn-ok').click()});
+  document.getElementById('btn-cancel').addEventListener('click',closeModal);
+  document.getElementById('close-x').addEventListener('click',closeModal);
+  document.getElementById('overlay').addEventListener('click',e=>{if(e.target===document.getElementById('overlay'))closeModal()});
+  loadAll();
+</script>
+</body>
+      </html>
